@@ -1,0 +1,46 @@
+# New zone ({{new_dir}}): the strictest setting from day one. No baseline, ever.
+# Extensions are included by hand on purpose: with phpstan/extension-installer the legacy
+# config would inherit the strict rules as well.
+includes:
+    - phar://phpstan.phar/conf/bleedingEdge.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+    - vendor/shipmonk/phpstan-rules/rules.neon
+    - vendor/symplify/phpstan-rules/config/phpstan-extensions.neon
+    - vendor/symplify/phpstan-rules/config/services/services.neon
+    - vendor/symplify/phpstan-rules/config/naming-rules.neon
+    - vendor/symplify/phpstan-rules/config/code-complexity-rules.neon
+    - vendor/symplify/phpstan-rules/config/static-rules.neon
+    - vendor/symplify/phpstan-rules/config/modern-rules.neon
+    - vendor/tomasvotruba/cognitive-complexity/config/extension.neon
+    - vendor/tomasvotruba/type-coverage/config/extension.neon
+    - vendor/phpat/phpat/extension.neon
+
+parameters:
+    level: max
+    tmpDir: var/cache/phpstan
+    paths:
+        - {{new_dir}}
+        - tests
+
+    checkUninitializedProperties: true
+    checkImplicitMixed: true
+    checkBenevolentUnionTypes: true
+
+    cognitive_complexity:
+        class: 50
+        function: 8
+
+    type_coverage:
+        return: 100
+        param: 100
+        property: 100
+        constant: 100
+
+services:
+    -
+        class: {{namespace}}\Tests\Architecture\ZoneBoundaryTest
+        tags:
+            - phpat.test

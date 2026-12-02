@@ -1,0 +1,18 @@
+# Legacy zone ({{legacy_dir}}): moderate level, existing errors frozen in a baseline.
+# The baseline may only shrink. `reportUnmatchedIgnoredErrors` forces every fixed error
+# out of the baseline, and bin/check-baseline-shrinks rejects a merge request that grows it.
+#
+# Create the baseline once:
+#   vendor/bin/phpstan analyse -c phpstan.legacy.neon --generate-baseline phpstan-baseline.legacy.neon
+includes:
+    - phpstan-baseline.legacy.neon
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
+parameters:
+    level: {{legacy_level}}
+    tmpDir: var/cache/phpstan-legacy
+    # The PHP version production runs today. Raise it together with the runtime.
+    phpVersion: {{php_version_id}}
+    reportUnmatchedIgnoredErrors: true
+    paths:
+        - {{legacy_dir}}

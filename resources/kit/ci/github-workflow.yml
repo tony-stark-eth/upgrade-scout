@@ -1,0 +1,40 @@
+# Copy to .github/workflows/quality.yml.
+name: quality
+
+on:
+    pull_request:
+
+jobs:
+    review-size:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            - run: bin/check-mr-size "origin/${{ github.base_ref }}"
+            - run: bin/check-baseline-shrinks "origin/${{ github.base_ref }}"
+
+    new-zone:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '{{target_php}}'
+                  coverage: pcov
+            - run: composer install --no-interaction --no-progress
+            - run: vendor/bin/ecs check
+            - run: vendor/bin/phpstan analyse --no-progress
+            - run: vendor/bin/rector process --dry-run
+            - run: vendor/bin/phpunit
+            - run: vendor/bin/infection --threads=max --show-mutations
+
+    legacy-zone:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '{{target_php}}'
+            - run: composer install --no-interaction --no-progress
+            - run: vendor/bin/phpstan analyse -c phpstan.legacy.neon --no-progress

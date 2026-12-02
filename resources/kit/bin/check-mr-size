@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+# Rejects a merge request that changes more files than a human can review.
+#
+# Usage: bin/check-mr-size [base-ref]
+#   MAX_CHANGED_FILES   limit, default {{max_files}}
+#   MR_SIZE_IGNORE      extended regex of paths that do not count (e.g. generated files)
+set -eu
+
+base="${1:-${CI_MERGE_REQUEST_DIFF_BASE_SHA:-origin/${GITHUB_BASE_REF:-main}}}"
+limit="${MAX_CHANGED_FILES:-{{max_files}}}"
+ignore="${MR_SIZE_IGNORE:-^$}"
+
+count="$(git diff --name-only "$base"...HEAD | grep -Ev "$ignore" | grep -c . || true)"
+
+if [ "$count" -gt "$limit" ]; then
+    echo "This change touches $count files, the limit is $limit."
+    echo "Split it: one concern per merge request, mechanical changes separate from manual ones."
+    exit 1
+fi
+
+echo "Changed files: $count of $limit allowed."

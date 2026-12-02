@@ -1,0 +1,12 @@
+# On demand, not a gate: dead code across both zones.
+# It needs both zones in one run, because the new zone is called from the legacy zone.
+#   vendor/bin/phpstan analyse -c phpstan.deadcode.neon
+includes:
+    - vendor/shipmonk/dead-code-detector/rules.neon
+
+parameters:
+    customRulesetUsed: true
+    tmpDir: var/cache/phpstan-deadcode
+    paths:
+        - {{legacy_dir}}
+        - {{new_dir}}

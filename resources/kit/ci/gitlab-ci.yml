@@ -1,0 +1,48 @@
+# Copy the jobs you need into .gitlab-ci.yml.
+stages:
+    - review-size
+    - quality
+    - e2e
+
+.php:
+    image: php:{{target_php}}-cli
+    before_script:
+        - composer install --no-interaction --no-progress
+
+merge-request-size:
+    stage: review-size
+    rules:
+        - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    variables:
+        GIT_DEPTH: 0
+    script:
+        - bin/check-mr-size
+        - bin/check-baseline-shrinks
+
+new-zone:
+    extends: .php
+    stage: quality
+    script:
+        - vendor/bin/ecs check
+        - vendor/bin/phpstan analyse --no-progress
+        - vendor/bin/rector process --dry-run
+        - vendor/bin/phpunit
+        - vendor/bin/infection --threads=max --show-mutations
+
+legacy-zone:
+    extends: .php
+    stage: quality
+    script:
+        - vendor/bin/phpstan analyse -c phpstan.legacy.neon --no-progress
+
+e2e-scenarios:
+    stage: e2e
+    image: mcr.microsoft.com/playwright:latest
+    script:
+        - cd e2e && npm ci
+        # Start the application here and point E2E_BASE_URL to it.
+        - npx playwright test
+    artifacts:
+        when: always
+        paths:
+            - e2e/playwright-report

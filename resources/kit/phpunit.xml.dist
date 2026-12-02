@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Unit tests cover the new zone only. The legacy zone is guarded by end-to-end scenarios. -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         cacheDirectory="var/cache/phpunit"
+         colors="true"
+         executionOrder="random"
+         failOnRisky="true"
+         failOnWarning="true"
+         requireCoverageMetadata="true"
+         beStrictAboutCoverageMetadata="true"
+>
+    <testsuites>
+        <testsuite name="unit">
+            <directory>tests</directory>
+            <exclude>tests/Architecture</exclude>
+        </testsuite>
+    </testsuites>
+
+    <source>
+        <include>
+            <directory>{{new_dir}}</directory>
+        </include>
+    </source>
+</phpunit>

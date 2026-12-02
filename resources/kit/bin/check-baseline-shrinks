@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+# Rejects a merge request that adds entries to the legacy PHPStan baseline.
+#
+# Usage: bin/check-baseline-shrinks [base-ref]
+set -eu
+
+base="${1:-${CI_MERGE_REQUEST_DIFF_BASE_SHA:-origin/${GITHUB_BASE_REF:-main}}}"
+file="phpstan-baseline.legacy.neon"
+
+entries() {
+    grep -c 'message:' || true
+}
+
+before="$(git show "$base:$file" 2>/dev/null | entries)"
+after="$(entries < "$file")"
+
+if [ "$after" -gt "$before" ]; then
+    echo "The legacy baseline grew from $before to $after entries."
+    echo "New code belongs in {{new_dir}}, where no baseline exists. Fix the error instead of ignoring it."
+    exit 1
+fi
+
+echo "Legacy baseline: $before -> $after entries."

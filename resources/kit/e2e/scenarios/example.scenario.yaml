@@ -1,0 +1,14 @@
+# Example only: replace it with real journeys of your system. See ../README.md for the format.
+id: example
+title: The start page opens
+area: smoke
+status: proposed
+reviewed_by: ""
+source: []
+preconditions:
+    - The application runs at E2E_BASE_URL
+steps:
+    - say: Open the start page
+      goto: /
+    - say: The page has loaded and shows content
+      expect: { visible: { css: body } }
