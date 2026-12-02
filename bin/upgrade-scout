@@ -1,0 +1,33 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Symfony\Component\Console\Application;
+use Symfony\Component\Filesystem\Filesystem;
+use UpgradeScout\Console\InitCommand;
+use UpgradeScout\Console\ScanCommand;
+use UpgradeScout\Kit\KitGenerator;
+use UpgradeScout\Pattern\PatternScanner;
+use UpgradeScout\Process\SymfonyCommandRunner;
+use UpgradeScout\Project\ProjectInspector;
+use UpgradeScout\Report\MarkdownReport;
+use UpgradeScout\Scan\ScannerFactory;
+
+$appDir = dirname(__DIR__);
+require $appDir . '/vendor/autoload.php';
+
+$application = new Application('upgrade-scout', '0.1.0');
+$application->addCommand(new ScanCommand(
+    ScannerFactory::create($appDir, new SymfonyCommandRunner()),
+    new ProjectInspector(),
+    new MarkdownReport(),
+    $appDir,
+));
+$application->addCommand(new InitCommand(
+    new ProjectInspector(),
+    new PatternScanner(ScannerFactory::patterns($appDir)),
+    new KitGenerator($appDir . '/resources/kit', new Filesystem()),
+));
+
+exit($application->run());
