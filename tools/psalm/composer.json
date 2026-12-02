@@ -1,0 +1,6 @@
+{
+    "description": "Psalm for taint analysis, isolated from the scanner's own dependencies.",
+    "require": {
+        "vimeo/psalm": "^6.0"
+    }
+}

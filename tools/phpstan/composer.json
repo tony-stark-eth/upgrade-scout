@@ -1,0 +1,11 @@
+{
+    "description": "PHPStan and the extensions the scan uses, isolated from the scanner's own dependencies.",
+    "require": {
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "shipmonk/dead-code-detector": "^1.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

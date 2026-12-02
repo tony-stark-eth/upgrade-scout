@@ -1,0 +1,6 @@
+{
+    "description": "Rector, isolated from the scanner's own dependencies.",
+    "require": {
+        "rector/rector": "^2.0"
+    }
+}

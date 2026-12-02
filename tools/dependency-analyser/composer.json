@@ -1,0 +1,6 @@
+{
+    "description": "ShipMonk composer-dependency-analyser, isolated from the scanner's own dependencies.",
+    "require": {
+        "shipmonk/composer-dependency-analyser": "^1.8"
+    }
+}
