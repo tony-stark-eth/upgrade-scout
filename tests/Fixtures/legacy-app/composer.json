@@ -1,0 +1,28 @@
+{
+    "name": "acme/legacy-app",
+    "description": "Deliberately outdated fixture project for upgrade-scout end-to-end tests.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=7.2",
+        "psr/log": "^1.1",
+        "swiftmailer/swiftmailer": "^6.2",
+        "symfony/http-foundation": "^4.4",
+        "symfony/yaml": "^4.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Acme\\": "src/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "7.2.34"
+        },
+        "policy": {
+            "advisories": {
+                "block": false
+            }
+        }
+    }
+}

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Refreshes resources/lifecycle.json from endoflife.date. Needs curl and jq.
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+for product in php symfony laravel; do
+    curl --fail --silent --show-error --max-time 30 "https://endoflife.date/api/${product}.json" \
+        | jq '[.[] | {cycle: (.cycle | tostring), released: .releaseDate, eol: (.eol | tostring)}]' \
+        > "$tmp/$product.json"
+done
+
+jq --null-input \
+    --arg generated "$(date --utc +%F)" \
+    --slurpfile php "$tmp/php.json" \
+    --slurpfile symfony "$tmp/symfony.json" \
+    --slurpfile laravel "$tmp/laravel.json" \
+    '{generated: $generated, source: "https://endoflife.date", products: {php: $php[0], symfony: $symfony[0], laravel: $laravel[0]}}' \
+    > "$root/resources/lifecycle.json"
+
+echo "Wrote resources/lifecycle.json"

@@ -1,0 +1,120 @@
+{
+    "totals": {
+        "changed_files": 4,
+        "errors": 0
+    },
+    "file_diffs": [
+        {
+            "file": "src/Controller/UserController.php",
+            "diff": "--- Original\n+++ New\n@@ -12,13 +12,8 @@\n {\n     const ROLE_ADMIN = 'admin';\n \n-    private $connection;\n-    private $mailer;\n-\n-    public function __construct($connection, Mailer $mailer)\n+    public function __construct(private $connection, private readonly Mailer $mailer)\n     {\n-        $this->connection = $connection;\n-        $this->mailer = $mailer;\n     }\n \n     public function show(Request $request)\n@@ -28,7 +23,7 @@\n         $row = mysqli_fetch_assoc($result);\n \n         $user = new User($row['name'], $row['email']);\n-        if (strpos($user->getEmail(), '@') === false) {\n+        if (!str_contains($user->getEmail(), '@')) {\n             return new Response('invalid', 400);\n         }\n \n",
+            "applied_rectors": [
+                "Rector\\Php80\\Rector\\Class_\\ClassPropertyAssignToConstructorPromotionRector",
+                "Rector\\Php80\\Rector\\NotIdentical\\StrContainsRector",
+                "Rector\\Php81\\Rector\\Property\\ReadOnlyPropertyRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php80\\Rector\\Class_\\ClassPropertyAssignToConstructorPromotionRector",
+                    "line": 11
+                },
+                {
+                    "rector": "Rector\\Php81\\Rector\\Property\\ReadOnlyPropertyRector",
+                    "line": 11
+                },
+                {
+                    "rector": "Rector\\Php80\\Rector\\NotIdentical\\StrContainsRector",
+                    "line": 31
+                }
+            ]
+        },
+        {
+            "file": "src/Entity/User.php",
+            "diff": "--- Original\n+++ New\n@@ -6,15 +6,11 @@\n \n class User\n {\n-    private $name;\n-    private $email;\n-    private $roles = array();\n+    private $roles = [];\n \n-    public function __construct($name, $email)\n+    public function __construct(private $name, private $email)\n     {\n-        $this->name = $name;\n-        $this->email = $email;\n-        $this->roles = array(UserController::ROLE_ADMIN);\n+        $this->roles = [UserController::ROLE_ADMIN];\n     }\n \n     public function getName()\n",
+            "applied_rectors": [
+                "Rector\\Php54\\Rector\\Array_\\LongArrayToShortArrayRector",
+                "Rector\\Php80\\Rector\\Class_\\ClassPropertyAssignToConstructorPromotionRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php80\\Rector\\Class_\\ClassPropertyAssignToConstructorPromotionRector",
+                    "line": 7
+                },
+                {
+                    "rector": "Rector\\Php54\\Rector\\Array_\\LongArrayToShortArrayRector",
+                    "line": 11
+                },
+                {
+                    "rector": "Rector\\Php54\\Rector\\Array_\\LongArrayToShortArrayRector",
+                    "line": 17
+                }
+            ]
+        },
+        {
+            "file": "src/Legacy/ArrayHelper.php",
+            "diff": "--- Original\n+++ New\n@@ -6,9 +6,9 @@\n {\n     public static function toPairs($items)\n     {\n-        $pairs = array();\n+        $pairs = [];\n         reset($items);\n-        while (list($key, $value) = each($items)) {\n+        foreach ($items as $key => $value) {\n             $pairs[] = $key . '=' . $value;\n         }\n \n@@ -17,21 +17,16 @@\n \n     public static function square($number)\n     {\n-        return pow($number, 2);\n+        return $number ** 2;\n     }\n \n     public static function label($status)\n     {\n-        switch ($status) {\n-            case 1:\n-                $label = 'active';\n-                break;\n-            case 2:\n-                $label = 'blocked';\n-                break;\n-            default:\n-                $label = 'unknown';\n-        }\n+        $label = match ($status) {\n+            1 => 'active',\n+            2 => 'blocked',\n+            default => 'unknown',\n+        };\n \n         return $label;\n     }\n@@ -38,6 +33,6 @@\n \n     public static function unusedHelper()\n     {\n-        return create_function('$a', 'return $a * 2;');\n+        return fn($a) => $a * 2;\n     }\n }\n",
+            "applied_rectors": [
+                "Rector\\Php54\\Rector\\Array_\\LongArrayToShortArrayRector",
+                "Rector\\Php56\\Rector\\FuncCall\\PowToExpRector",
+                "Rector\\Php72\\Rector\\FuncCall\\CreateFunctionToAnonymousFunctionRector",
+                "Rector\\Php72\\Rector\\While_\\WhileEachToForeachRector",
+                "Rector\\Php74\\Rector\\Closure\\ClosureToArrowFunctionRector",
+                "Rector\\Php80\\Rector\\Switch_\\ChangeSwitchToMatchRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php54\\Rector\\Array_\\LongArrayToShortArrayRector",
+                    "line": 9
+                },
+                {
+                    "rector": "Rector\\Php72\\Rector\\While_\\WhileEachToForeachRector",
+                    "line": 11
+                },
+                {
+                    "rector": "Rector\\Php56\\Rector\\FuncCall\\PowToExpRector",
+                    "line": 20
+                },
+                {
+                    "rector": "Rector\\Php80\\Rector\\Switch_\\ChangeSwitchToMatchRector",
+                    "line": 23
+                },
+                {
+                    "rector": "Rector\\Php72\\Rector\\FuncCall\\CreateFunctionToAnonymousFunctionRector",
+                    "line": 41
+                },
+                {
+                    "rector": "Rector\\Php74\\Rector\\Closure\\ClosureToArrowFunctionRector",
+                    "line": -1
+                }
+            ]
+        },
+        {
+            "file": "src/Service/Mailer.php",
+            "diff": "--- Original\n+++ New\n@@ -7,19 +7,14 @@\n \n class Mailer\n {\n-    private $swift;\n-    private $logger;\n-\n-    public function __construct(\\Swift_Mailer $swift, LoggerInterface $logger)\n+    public function __construct(private readonly \\Swift_Mailer $swift, private readonly LoggerInterface $logger)\n     {\n-        $this->swift = $swift;\n-        $this->logger = $logger;\n     }\n \n     public function sendWelcome($email)\n     {\n         $message = new \\Swift_Message('Welcome');\n-        $message->setTo(array($email));\n+        $message->setTo([$email]);\n         $message->setBodyText('Hello');\n \n         if (is_null($email)) {\n",
+            "applied_rectors": [
+                "Rector\\Php54\\Rector\\Array_\\LongArrayToShortArrayRector",
+                "Rector\\Php80\\Rector\\Class_\\ClassPropertyAssignToConstructorPromotionRector",
+                "Rector\\Php81\\Rector\\Property\\ReadOnlyPropertyRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php80\\Rector\\Class_\\ClassPropertyAssignToConstructorPromotionRector",
+                    "line": 8
+                },
+                {
+                    "rector": "Rector\\Php81\\Rector\\Property\\ReadOnlyPropertyRector",
+                    "line": 8
+                },
+                {
+                    "rector": "Rector\\Php54\\Rector\\Array_\\LongArrayToShortArrayRector",
+                    "line": 22
+                }
+            ]
+        }
+    ],
+    "changed_files": [
+        "src/Controller/UserController.php",
+        "src/Entity/User.php",
+        "src/Legacy/ArrayHelper.php",
+        "src/Service/Mailer.php"
+    ]
+}

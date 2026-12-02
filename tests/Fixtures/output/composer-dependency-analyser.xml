@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="shadow dependencies" failures="1">
+    <testcase name="symfony/mime">
+      <failure message="Symfony\Component\Mime\Address">/project/src/Controller/UserController.php:35</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="unused dependencies" failures="1">
+    <testcase name="symfony/yaml"></testcase>
+  </testsuite>
+  <!-- showing only first example failure usage -->
+</testsuites>
