@@ -1,0 +1,4 @@
+/vendor/
+/var/
+/tools/*/vendor/
+/tests/Fixtures/*/vendor/
